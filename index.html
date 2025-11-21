@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЛУКАШЕВ x ЩЕРБАНЬ // ЛЕТОПИСЬ ГОРИТ</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body,html{height:100%;overflow:hidden;background:#000;color:#d4a76a;font-family:'Georgia',serif;}
+        body{
+            background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/%22The_reply_of_the_Zaporozhian_Cossacks_to_Sultan_Mahmoud_IV%22_by_Ilya_Repin.jpg/1920px-%22The_reply_of_the_Zaporozhian_Cossacks_to_Sultan_Mahmoud_IV%22_by_Ilya_Repin.jpg') center/cover no-repeat fixed;
+        }
+        body::before{
+            content:'';position:absolute;inset:0;background:rgba(0,0,0,0.75);z-index:1;
+        }
+        canvas{position:fixed;top:0;left:0;z-index:2;opacity:0.8;}
+
+        .wrapper{
+            position:absolute;inset:0;z-index:10;
+            display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+            padding:4vh 4vw;pointer-events:none;
+        }
+        .top{font-size:clamp(1.4rem,4.8vw,4rem);text-shadow:0 0 30px #ff4500,0 0 60px #8b0000;background:rgba(139,69,19,0.3);padding:3vh 4vw;border:4px double #b8860b;border-radius:20px;}
+        .countdown{font-size:clamp(3rem,10vw,9rem);letter-spacing:0.8vw;text-shadow:0 0 80px #ff0000,0 0 140px #8b0000;animation:fire 2s infinite;}
+        .btn{
+            pointer-events:all;padding:clamp(15px,4.5vw,40px) clamp(35px,11vw,100px);
+            font-size:clamp(2rem,6.5vw,5.5rem);background:#3a1f00;color:#ffd700;
+            border:7px double #b8860b;cursor:pointer;text-transform:uppercase;letter-spacing:1vw;
+            box-shadow:0 0 100px #8b0000,inset 0 0 40px #000;transition:.4s;border-radius:18px;z-index:100;
+        }
+        .btn:hover{transform:scale(1.18);background:#8b0000;color:#fff;box-shadow:0 0 200px #ff0000;}
+
+        /* ПЕРО ЛЕТИТ */
+        #feather{
+            position:fixed;top:50%;right:-400px;width:220px;height:220px;
+            background:url('https://pngimg.com/uploads/quill/quill_PNG61.png') center/contain no-repeat;
+            filter:drop-shadow(0 0 90px #ff4500);opacity:0;pointer-events:none;z-index:999;
+            transform:translateY(-50%);transition:all 1.3s cubic-bezier(0.1,0.9,0.2,1);
+        }
+        #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:998;transition:opacity 0.2s;}
+
+        /* ДОХУЯ ИСТОРИЧЕСКОГО ДЕКОРА */
+        .deco{
+            position:absolute;pointer-events:none;opacity:0.7;font-size:clamp(1.2rem,3vw,3rem);
+            color:#ffd700;text-shadow:0 0 20px #ff0000;animation:float 10s infinite linear;z-index:3;
+        }
+        @keyframes float{0%{transform:translateY(100vh) rotate(0deg)}100%{transform:translateY(-100px) rotate(360deg)}}
+        @keyframes fire{0%,100%{text-shadow:0 0 80px #ff4500}50%{text-shadow:0 0 120px #ff0000}}
+    </style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<div class="wrapper">
+    <div class="top">ЛУКАШЕВ ИВАН & ДМИТРИЙ ЩЕРБАНЬ<br>ПРИГЛАШАЮТ НА ПАРНУЮ ПО ИСТОРИИ</div>
+    <div class="countdown" id="countdown">00д 00ч 00м 00с</div>
+    <button class="btn" id="enterBtn">ВОЙТИ В ЛЕТОПИСЬ</button>
+    <div style="font-size:clamp(1.8rem,5.5vw,4.5rem);text-shadow:0 0 60px #8b0000;">ДО ПАДЕНИЯ КОНСТАНТИНОПОЛЯ ОСТАЛОСЬ</div>
+</div>
+
+<!-- ПЕРО -->
+<div id="feather"><img src="trojan_horse.png" alt=""></div>
+<div id="flash"></div>
+
+<!-- ДОХУЯ ДЕКОРАЦИЙ -->
+<div class="deco" style="top:10%;left:5%;animation-delay:0s;">ЗА КАРАКАТ АПАЙ</div>
+<div class="deco" style="top:30%;right:10%;animation-delay:1s;">☦</div>
+<div class="deco" style="bottom:20%;left:15%;animation-delay:2s;">♔</div>
+<div class="deco" style="top:50%;left:8%;animation-delay:3s;">✞</div>
+<div class="deco" style="top:20%;right:20%;animation-delay:4s;">⚚</div>
+<div class="deco" style="bottom:40%;right:5%;animation-delay:5s;">✠</div>
+<div class="deco" style="top:70%;left:20%;animation-delay:0.5s;">1453</div>
+<div class="deco" style="top:15%;right:30%;animation-delay:6s;">AVE CAESAR</div>
+<div class="deco" style="bottom:10%;left:30%;animation-delay:7s;">ЗА ВЕРУ И ЦАРЯ</div>
+<div class="deco" style="top:45%;right:40%;animation-delay:2.5s;">ДО КОЦА ЖИЗНИ</div>
+
+<audio id="boom" preload="auto">
+    <source src="flash.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// МЕНЯЙ ТУТ
+const TARGET_DATE = new Date('2025-11-21:15:00').getTime();
+const MEET_LINK = 'https://calendar.app.google/nQd9cPqtAMv5n4W16';
+
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+let w = c.width = innerWidth;
+let h = c.height = innerHeight;
+const ancient = '҃ѦѪѦѮѠѺѸѾѴѢѐѣѧѫѩѭѯѱѳѵѷѹѻѽѿ҂҃҄҅҆҇҈҉ҊҋҌҍҎҏҐґҒғҔҕҖҗҘҙҚқҜҝҞҟҠҡҢңҤҥҦҧҨҩҪҫҬҭҮүҰұҲҳҴҵҶҷҸҹҺһҼҽҾҿӀӁӃӄӅӆӇӈӉӊӋӌӍӎӏӐӑӒӓӔӕӖӗӘәӚӛӜӝӞӟӠӡӢӣӤӥӦӧӨөӪӫӬӭӮӯӰӱӲӳӴӵӶӷӸӹӺӻӼӽӾӿ';
+let drops = [];
+
+function init() {
+    drops = []; const cols = Math.floor(w/30)+1;
+    for(let i=0;i<cols;i++) drops[i] = Math.random()*h;
+}
+function draw() {
+    ctx.fillStyle = 'rgba(139,69,19,0.05)';
+    ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#ff4500';
+    ctx.font = '28px serif';
+    for(let i=0;i<drops.length;i++){
+        const char = ancient[Math.floor(Math.random()*ancient.length)];
+        ctx.fillText(char, i*30, drops[i]);
+        drops[i] += 4;
+        if(drops[i] > h) drops[i] = 0;
+    }
+}
+setInterval(draw, 80); init();
+
+// отсчёт
+function updateCountdown() {
+    const diff = TARGET_DATE - Date.now();
+    if(diff <= 0){
+        document.getElementById('countdown').innerHTML = 'КОНСТАНСТИНОПОЛЬ<br>СРАЖАЕТСЯ';
+        return;
+    }
+    const d = Math.floor(diff/864e5);
+    const h = String(Math.floor(diff%864e5/36e5)).padStart(2,'0');
+    const m = String(Math.floor(diff%36e5/6e4)).padStart(2,'0');
+    const s = String(Math.floor(diff%6e4/1e3)).padStart(2,'0');
+    document.getElementById('countdown').innerHTML = `${d}д ${h}ч ${m}м ${s}с`;
+}
+setInterval(updateCountdown,500); updateCountdown();
+
+// ПЕРО ВЗРЫВАЕТСЯ
+document.getElementById('enterBtn').addEventListener('click', () => {
+    const feather = document.getElementById('feather');
+    const flash = document.getElementById('flash');
+    const boom = document.getElementById('boom');
+
+    feather.style.opacity = '1';
+    feather.style.right = '-400px';
+
+    requestAnimationFrame(() => {
+        feather.style.right = '50%';
+        feather.style.transform = 'translateY(-50%) translateX(50%) scale(5) rotate(1080deg)';
+    });
+
+    setTimeout(() => {
+        boom.currentTime = 0;
+        boom.play();
+
+        flash.style.opacity = '1';
+        feather.style.opacity = '0';
+
+        // переход через 1 секунду
+        setTimeout(() => window.open(MEET_LINK, '_blank'), 1000);
+
+        // вспышка 5 секунд
+        setTimeout(() => flash.style.opacity = '0', 5000);
+    }, 1300);
+});
+
+window.addEventListener('resize', () => {
+    w = c.width = innerWidth;
+    h = c.height = innerHeight;
+    init();
+});
+</script>
+</body>
+</html>
